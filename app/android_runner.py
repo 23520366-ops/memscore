@@ -417,14 +417,30 @@ class AndroidJobs:
                 # Monkey counts touch-down and touch-up separately and delays after each tap.
                 taps = duration * 4
                 events = 1 + 2 * taps
-                output = sdk.adb_command(
-                    serial, "shell", "monkey", "-p", package, "-c", "android.intent.category.LAUNCHER",
-                    "-s", "42", "--throttle", "250", "--pct-touch", "100",
-                    str(events), timeout=duration + 45,
-                )
-                if not re.search(rf"^Events injected: {events}\s*$", output, re.MULTILINE):
-                    raise AndroidError(f"Monkey stopped before injecting {events} events. {output.strip()[-600:]}")
-                note["text"] = f"Monkey injected {taps} random taps with a 250 ms interval."
+                started_taps = time.monotonic()
+                try:
+                    output = sdk.adb_command(
+                        serial, "shell", "monkey", "-p", package, "-c", "android.intent.category.LAUNCHER",
+                        "-s", "42", "--throttle", "250", "--pct-touch", "100",
+                        "--ignore-crashes", "--ignore-timeouts", "--ignore-security-exceptions",
+                        str(events), timeout=duration + 45,
+                    )
+                    done = re.search(rf"^Events injected: {events}\s*$", output, re.MULTILINE)
+                except AndroidError as exc:
+                    output, done = str(exc), None
+                if done:
+                    note["text"] = f"Monkey injected {taps} random taps with a 250 ms interval."
+                else:
+                    # Monkey sometimes aborts on the emulator (system dialog, lost connection to the
+                    # activity manager). Bring the app back to the front and let it run for the rest of
+                    # the measurement window instead of failing the whole job.
+                    injected = re.search(r"^Events injected: (\d+)", output, re.MULTILINE)
+                    sdk.adb_command(serial, "shell", "monkey", "-p", package, "-c",
+                                    "android.intent.category.LAUNCHER", "1")
+                    time.sleep(max(0.0, duration - (time.monotonic() - started_taps)))
+                    count = int(injected.group(1)) // 2 if injected else 0
+                    note["text"] = (f"Monkey stopped after about {count} taps; the app was relaunched and "
+                                    f"kept running until the {duration}-second window ended.")
             with self.step(job, "doc_ram") as note:
                 raw = sdk.adb_command(serial, "shell", "dumpsys", "meminfo", "-a", package, timeout=60)
                 measurements = to_andmal_row(parse_meminfo(raw, process_name=package))

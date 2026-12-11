@@ -354,7 +354,7 @@ function drawMap(r) {
   el("rect", { x: 40, y: 448, width: 560, height: 6, fill: "#e4e9f1" }, svg);
 
   $("#mapTitle").textContent = r.nen_tang === "windows" ? "Bản đồ bộ nhớ Windows (theo plugin Volatility)" : "Bản đồ bộ nhớ của app Android";
-  if (r.so_do_windows) $("#mapHint").textContent = "Ô càng đỏ, số đo càng lệch so với máy sạch trong tập huấn luyện.";
+  if (r.so_do_windows) $("#mapHint").textContent = "Ô càng đỏ, số đo càng lệch so với lúc máy ảo Windows 11 sạch (chưa chạy file).";
   else if (r.so_do_ram) $("#mapHint").textContent = "Ô càng đỏ, số đo càng lệch so với hồ sơ RAM của mã độc trong tập huấn luyện.";
 
   const cols = 3;

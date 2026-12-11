@@ -138,6 +138,16 @@ def top_classes(model_pack: dict, X: np.ndarray, k: int = 3) -> list[dict]:
             for i in order]
 
 
+# Live runs are colored against our own clean Windows 11 VM, not the Windows 10 training data,
+# because the two environments differ a lot (more services, drivers and callbacks on Windows 11).
+try:
+    _BASE = json.loads((HERE / "config" / "windows_baseline.json").read_text(encoding="utf-8"))["features"]
+    LIVE_WINDOWS_STATS = {c: {"median": float(v), "iqr": max(abs(float(v)) * 0.15, 2.0), "p95": float(v)}
+                          for c, v in _BASE.items()}
+except (OSError, ValueError, KeyError):
+    LIVE_WINDOWS_STATS = {}
+
+
 def predict_windows(row, source, *, live=False):
     binary, multi = INFERENCE_MODELS["windows_sach_doc"], INFERENCE_MODELS["windows_loai"]
     X = row[binary["features"]].values.reshape(1, -1).astype("float32")
@@ -149,7 +159,8 @@ def predict_windows(row, source, *, live=False):
     features = WINDOWS_FEATURES if live else binary["features"]
     for plugin, (label, description) in WINDOWS_GROUPS.items():
         cols = [c for c in features if c.startswith(plugin + ".")]
-        score, items = measure_deviation(STATS.get("windows", {}), row, cols)
+        reference = LIVE_WINDOWS_STATS if live and LIVE_WINDOWS_STATS else STATS.get("windows", {})
+        score, items = measure_deviation(reference, row, cols)
         groups.append({"ma": plugin, "ten": label, "mo_ta": description,
                      "muc": round(score, 3) if score is not None else None, "chi_so": items if live else items[:4]})
     ground_truth = row.get("loai", None)
