@@ -31,7 +31,7 @@ VOL = Path(__file__).resolve().parents[1] / ".venv-vol"
 VOL_PYTHON = VOL / "Scripts" / "python.exe"
 SNAPSHOT = "sach"
 MEASUREMENT_DELAY = 60
-MAX_EXE = 64 * 1024 * 1024
+MAX_EXE = 512 * 1024 * 1024
 SAFE_GUEST_NAME = re.compile(r"[A-Za-z0-9._-]{1,100}\.exe", re.IGNORECASE)
 RESERVED_NAMES = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10))}
 BUILTIN_SAMPLES = {"baseline": "Clean Windows baseline", "notepad": "Guest Notepad"}
@@ -103,6 +103,10 @@ class WindowsVM:
             raise WindowsError("Win11-IE105 has no clean snapshot named sach.")
         if not VOL_PYTHON.is_file() or not (VOL / "Lib/site-packages/volatility3").is_dir():
             raise WindowsError("Install Volatility 3 in .venv-vol first.")
+        free_gb = shutil.disk_usage(VMX.parent).free / 2**30
+        if free_gb < 6:
+            raise WindowsError(f"Only {free_gb:.1f} GB free on the drive holding the VM; at least 6 GB is needed "
+                               "to save the guest RAM. Free some disk space and try again.")
         self.check_isolation()
 
     def check_isolation(self):

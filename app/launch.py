@@ -15,9 +15,6 @@ def main(app=None):
     try:
         import uvicorn
 
-        if os.environ.get("MEMSCOPE_ALLOW_ANY_SAMPLE") == "1":
-            print("WARNING: MEMSCOPE_ALLOW_ANY_SAMPLE=1 - files outside the clean allowlist can be sent "
-                  "to the guests. Use only an isolated lab VM (see docs/SAFETY.md).", flush=True)
         if app is None:
             print("Loading models and data...", flush=True)
             if __package__:

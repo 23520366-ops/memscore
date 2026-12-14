@@ -5,7 +5,7 @@ The preset demo needs Python and the repository's feature data and model files. 
 ## 1. Install Python and open the demo
 
 1. Install 64-bit Python 3.12 with the Python launcher or add Python to PATH. [Python downloads](https://www.python.org/downloads/)
-2. Clone the full repository, including `data/`, `app/data/` and `app/models/`; the demo loads them directly. If a derived table in `app/data/` is missing, rebuild it with `.\app\.venv\Scripts\python.exe .\training\prepare_demo.py` after restoring the source datasets listed in [data/README.md](../data/README.md).
+2. The demo only needs `app/data/` and `app/models/`, which are included. The training datasets are on Google Drive (https://drive.google.com/drive/folders/1zOPqOktKYuBM-WCGGXzmTiE8xgGAKMWK); unzip them into `data/` only if you want to retrain. If a derived table in `app/data/` is missing, rebuild it with `.\app\.venv\Scripts\python.exe .\training\prepare_demo.py` after restoring the source datasets listed in [data/README.md](../data/README.md).
 3. Run [run_demo.bat](../run_demo.bat) by double-clicking it or by entering the command below. The first start may need internet access for Python packages.
 
 ```powershell
@@ -65,7 +65,7 @@ For an already installed, isolated lab guest with VMware Tools and the local `te
 
 Volatility may fetch and cache Microsoft symbols on the host on the first run. Keep the Windows guest offline. [Volatility 3 installation and symbols](https://github.com/volatilityfoundation/volatility3#symbol-tables)
 
-Start the demo from the shell that sets `MEMSCOPE_VMX`. Drop an allowlisted clean EXE onto **Windows (sạch/độc + loại)**. For a baseline or the guest's own Notepad, use the Windows smoke-run script with the web demo stopped.
+Start the demo from the shell that sets `MEMSCOPE_VMX`. Drop any EXE onto **Windows (sạch/độc + loại)**. For a baseline or the guest's own Notepad, use the Windows smoke-run script with the web demo stopped.
 
 ```powershell
 .\app\.venv\Scripts\python.exe .\scripts\try_exe.py --builtin baseline
@@ -81,7 +81,7 @@ You can pass a verified clean file to `try_exe.py --file` or pass verified clean
 | Python or dependency installation fails | Run `py -3.12 --version`, confirm network access for pip, and retry the launcher. |
 | The local page does not open | Check `app/results/startup.txt` and stop any process already using port 8000. |
 | Android emulator is missing or fails to boot | Confirm the selected SDK contains `adb.exe`, `emulator.exe`, and a complete system image. Start the AVD from Device Manager to inspect errors. |
-| The API rejects a clean upload | Compare the actual SHA-256 with the correct platform entry in the allowlist. Restart after editing the config. APKs are limited to 64 MiB and EXEs to 32 MiB for live runs. |
+| The API rejects an upload | Check the extension (.apk or .exe) and size: both are limited to 512 MiB for live runs. |
 | Windows reports a VMware connection or lock error | Verify `vmrun.exe -T ws list` in the current session, close the guest tab, and check the VMX path and powered-off snapshot. |
 | VMware Tools reports `installed` | Preparation accepts either `installed` or `running` and waits for `listProcessesInGuest` to show `explorer.exe`. Check automatic sign-in and the guest password if it times out. |
 | A live measurement fails | Open the reported JSON in `app/results/` and check the failed step. For Windows, make sure the clean snapshot was restored before retrying. |

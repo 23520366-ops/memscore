@@ -30,6 +30,13 @@ if errorlevel 1 (
     if errorlevel 1 goto :failure
 )
 
+if not exist ".venv-vol\Lib\site-packages\volatility3" (
+    echo Installing Volatility 3 for live Windows analysis...
+    "%VENV_PY%" -m venv ".venv-vol"
+    ".venv-vol\Scripts\python.exe" -m pip install volatility3==2.28.2
+    if errorlevel 1 echo Volatility 3 could not be installed. The preset pages still work.
+)
+
 if /i "%~1"=="--dry-run" (
     echo Demo environment is ready. Dry run complete.
     popd

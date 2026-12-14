@@ -17,7 +17,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 MODELS.mkdir(exist_ok=True)
 
 # Load and prepare the dataset.
-df = pd.read_csv(DATA / "CIC-MalMem-2022.csv")
+df = (pd.read_parquet(DATA / "CIC-MalMem-2022.parquet") if (DATA / "CIC-MalMem-2022.parquet").exists() else pd.read_csv(DATA / "CIC-MalMem-2022.csv"))
 print("Original dataset shape:", df.shape)
 
 # Category encodes class, family, sample hash, and capture index.

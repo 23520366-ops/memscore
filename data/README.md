@@ -1,11 +1,13 @@
 # Dataset sources
 
+The three files used by this project are on Google Drive: https://drive.google.com/drive/folders/1zOPqOktKYuBM-WCGGXzmTiE8xgGAKMWK. Unzip them into this folder before running the training scripts.
+
 Use the feature-table downloads below. The project consumes numeric measurements, labels and hashes. Keep original file contents when copying data into `data/`.
 
 ## CIC-MalMem-2022
 
 - Local file: `CIC-MalMem-2022.csv`. The teaching copy has 58,596 rows with 55 RAM features and two label columns. [CIC dataset description](https://www.unb.ca/cic/datasets/malmem-2022.html) · [Source feature CSV](https://github.com/rsingh0616/Malware-Memory-Analysis/blob/main/data.csv)
-- `demo_windows.csv` is a derived Windows subset. The current web presets and hash metadata live in [app/data](../app/data/).
+- The web presets and hash metadata live in [app/data](../app/data/).
 - Cite Tristan Carrier, Princy Victor, Ali Tekeoglu, and Arash Habibi Lashkari. *Detecting Obfuscated Malware using Memory Feature Engineering*. ICISSP, 2022. [DOI](https://doi.org/10.5220/0010908200003120)
 
 ## CCCS-CIC-AndMal-2020

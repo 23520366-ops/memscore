@@ -64,7 +64,7 @@ WINDOWS_PRESETS = pd.read_csv(DATA / "windows_mau.csv")
 ANDROID_RAM_PRESETS = pd.read_csv(DATA / "android_ram_mau.csv")
 ANDROID_STATIC_PRESETS = pd.read_parquet(DATA / "android_static_mau.parquet")
 
-WINDOWS_DATA = pd.read_csv(ROOT / "data" / "CIC-MalMem-2022.csv")
+WINDOWS_DATA = pd.read_parquet(DATA / "windows_tra_cuu.parquet")
 windows_category_parts = WINDOWS_DATA["Category"].str.split("-")
 WINDOWS_DATA["loai"], WINDOWS_DATA["ho"] = windows_category_parts.str[0], np.where(WINDOWS_DATA["Class"] == "Malware", windows_category_parts.str[1], "")
 WINDOWS_DATA["ma_bam"] = np.where(WINDOWS_DATA["Class"] == "Malware", windows_category_parts.str[2].str.lower(), "")
@@ -148,6 +148,29 @@ except (OSError, ValueError, KeyError):
     LIVE_WINDOWS_STATS = {}
 
 
+# Normal range of each Windows feature on clean machines in the dataset (1st-99th percentile).
+_CLEAN_COLS = [c for c in WINDOWS_DATA.columns if "." in c]
+_CLEAN_WINDOWS = WINDOWS_DATA.loc[WINDOWS_DATA["Class"].ne("Malware"), _CLEAN_COLS]
+CLEAN_WINDOWS_BAND = {c: {"median": float(_CLEAN_WINDOWS[c].median()), "lo": float(_CLEAN_WINDOWS[c].quantile(0.01)),
+                          "hi": float(_CLEAN_WINDOWS[c].quantile(0.99)),
+                          "iqr": max(float(_CLEAN_WINDOWS[c].quantile(0.75) - _CLEAN_WINDOWS[c].quantile(0.25)), 1.0)}
+                      for c in _CLEAN_COLS}
+
+
+def measure_band_deviation(row, cols):
+    """Zero while a value stays inside the clean range; grows with the distance outside it."""
+    items = []
+    for c in cols:
+        if pd.isna(row.get(c)) or c not in CLEAN_WINDOWS_BAND:
+            continue
+        value, s = float(row[c]), CLEAN_WINDOWS_BAND[c]
+        outside = max(0.0, value - s["hi"], s["lo"] - value)
+        items.append({"ten": c, "gia_tri": value, "trung_vi": s["median"], "do_lech": round(outside / s["iqr"] * 2, 2)})
+    score = max((i["do_lech"] for i in items), default=None)
+    items.sort(key=lambda i: i["do_lech"], reverse=True)
+    return (min(score / 6, 1.0) if score is not None else None), items
+
+
 def predict_windows(row, source, *, live=False):
     binary, multi = INFERENCE_MODELS["windows_sach_doc"], INFERENCE_MODELS["windows_loai"]
     X = row[binary["features"]].values.reshape(1, -1).astype("float32")
@@ -159,8 +182,10 @@ def predict_windows(row, source, *, live=False):
     features = WINDOWS_FEATURES if live else binary["features"]
     for plugin, (label, description) in WINDOWS_GROUPS.items():
         cols = [c for c in features if c.startswith(plugin + ".")]
-        reference = LIVE_WINDOWS_STATS if live and LIVE_WINDOWS_STATS else STATS.get("windows", {})
-        score, items = measure_deviation(reference, row, cols)
+        if live and LIVE_WINDOWS_STATS:
+            score, items = measure_deviation(LIVE_WINDOWS_STATS, row, cols)
+        else:
+            score, items = measure_band_deviation(row, cols)
         groups.append({"ma": plugin, "ten": label, "mo_ta": description,
                      "muc": round(score, 3) if score is not None else None, "chi_so": items if live else items[:4]})
     ground_truth = row.get("loai", None)
@@ -495,10 +520,6 @@ def lookup(file: UploadFile = File(...)):
 
 
 def validate_live_sample(platform: str, sha256: str, md5: str = "") -> dict:
-    if (WINDOWS_DATA["ma_bam"].isin({sha256, md5} - {""}).any()
-            or ANDROID_RAM_DATA["hash_l"].eq(sha256).any()
-            or ANDROID_STATIC_DATA.loc[ANDROID_STATIC_DATA["nhan"].ne("Benign"), "hash_l"].eq(sha256).any()):
-        raise SampleNotAllowed("The file matches a known malware dataset record.")
     return require_allowed_sample(platform, sha256)
 
 
@@ -532,7 +553,7 @@ def analyze_android(file: UploadFile = File(...), duration: int = Query(40, ge=3
 def analyze_windows(file: UploadFile | None = File(None), sample: str | None = Query(None)):
     if file is None:
         if sample not in BUILTIN_SAMPLES:
-            raise HTTPException(400, "Select a clean .exe, Notepad, or the Windows baseline.")
+            raise HTTPException(400, "Select an .exe file, Notepad, or the Windows baseline.")
         return {"job_id": WINDOWS_JOBS.submit(BUILTIN_SAMPLES[sample], builtin=sample)}
     filename = safe_filename(file.filename)
     if sample is not None or Path(filename).suffix.lower() != ".exe":

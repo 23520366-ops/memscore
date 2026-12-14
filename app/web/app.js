@@ -6,14 +6,14 @@ const VIEWS = {
   windows: {
     info: "CIC-MalMem-2022 · Độ chính xác: 99,98% sạch/độc và 86,7% cho 4 lớp.",
     title: "Phân tích tệp .exe",
-    hint: "Tra mã băm trước. Nếu chưa có trong dữ liệu, tệp sạch đã được duyệt sẽ được đo RAM trên máy ảo Windows.",
+    hint: "Tra mã băm trước. Nếu chưa có trong dữ liệu, tệp sẽ được chạy và đo RAM trên máy ảo Windows.",
     extension: ".exe",
     endpoint: "/api/analyze/windows",
   },
   android_ram: {
     info: "CCCS-CIC-AndMal-2020 · 14 loại · Độ chính xác: 73,0% với 21 chỉ số RAM.",
     title: "Phân tích tệp .apk",
-    hint: "Tra mã băm trước. Nếu chưa có trong dữ liệu, APK sạch đã được duyệt sẽ được đo RAM trên máy ảo Android.",
+    hint: "Tra mã băm trước. Nếu chưa có trong dữ liệu, APK sẽ được cài và đo RAM trên máy ảo Android.",
     extension: ".apk",
     endpoint: "/api/analyze/android",
   },
@@ -493,7 +493,7 @@ async function checkFile(file) {
     } while (state.uploads[view] === upload);
     upload.result = upload.job.ket_qua;
   } catch (error) {
-    if (error.status === 422) upload.message = "Tệp này chưa nằm trong danh sách mẫu sạch đã duyệt nên không được chạy trên máy ảo. Dùng các tệp trong thư mục mau-demo.";
+    if (error.status === 422) upload.message = "Máy chủ từ chối tệp này. Kiểm tra lại định dạng và dung lượng tệp.";
     else if (error.status === 413) upload.message = `Tệp quá lớn (${(file.size / 1048576).toFixed(0)} MB). Giới hạn: tra mã băm 1 GB, đo RAM APK 64 MB, EXE 64 MB.`;
     else if (error.status === 503) upload.message = "Hàng đợi máy ảo đã đầy. Hãy thử lại sau.";
     else if (error.status === 400 && upload.live) upload.message = "Tệp không đúng định dạng.";

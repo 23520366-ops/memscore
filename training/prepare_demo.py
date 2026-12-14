@@ -42,7 +42,7 @@ def pick_with_hard(pool, proba, labels_true, n_easy, n_hard):
 stats, test_sets = {}, {}
 
 # ------------------------------------------------------------------ Windows
-win = pd.read_csv(DATA / "CIC-MalMem-2022.csv")
+win = (pd.read_parquet(DATA / "CIC-MalMem-2022.parquet") if (DATA / "CIC-MalMem-2022.parquet").exists() else pd.read_csv(DATA / "CIC-MalMem-2022.csv"))
 parts = win["Category"].str.split("-")
 win["loai"] = parts.str[0]
 win["ho"] = np.where(win["Class"] == "Malware", parts.str[1], "")

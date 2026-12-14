@@ -32,3 +32,8 @@ log-*.txt
 
 # Clean demo samples downloaded by scripts/download_samples.py
 /samples/
+
+# Datasets live on Google Drive (see data/README.md); original joblib models are not needed by the demo
+/data/*
+!/data/README.md
+/models/

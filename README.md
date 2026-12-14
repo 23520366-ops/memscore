@@ -21,7 +21,7 @@ The Android RAM tab uses the 21-feature RAM model. [Evaluation details](docs/RES
 3. Pick a preset or use the random button.
 4. To try live analysis, run `app\.venv\Scripts\python.exe scripts\download_samples.py`. It downloads the verified clean demo files (7-Zip `7zr.exe`, Notepad++, three F-Droid apps) into `samples\`. Drop them on the matching page once the Android emulator or VMware guest is set up.
 
-   Step 3 only needs Python; steps 4+ need the virtual machines described in SETUP. To measure a new clean file, set up the corresponding virtual machine and verify the file according to the allowlist instructions. [Full setup and troubleshooting](docs/SETUP.md)
+   Step 3 only needs Python; steps 4+ need the virtual machines described in SETUP. Any .apk or .exe can be dropped on the page once the matching virtual machine is set up; it only runs inside the guest. [Full setup and troubleshooting](docs/SETUP.md) · [Hướng dẫn chạy demo từng bước (tiếng Việt)](docs/HUONG-DAN-DEMO.md)
 
 ## Real-run evidence
 
@@ -57,9 +57,8 @@ MemScope/
 │   ├── models/                    Native XGBoost demo artifacts
 │   └── results/                   Live measurement records
 ├── collection/                    Android meminfo parser and clean data collection
-├── data/                          Published feature datasets
+├── data/                          Dataset sources (files on Google Drive)
 ├── docs/                          Setup, architecture, experiments, results, safety
-├── models/                        Original joblib artifacts
 ├── results/                       Original experiment outputs
 ├── scripts/                       Guest provisioning and smoke-run tools
 ├── requirements.txt               Training dependencies
@@ -68,6 +67,8 @@ MemScope/
 ```
 
 ## Datasets and citations
+
+The three dataset files are on Google Drive: https://drive.google.com/drive/folders/1zOPqOktKYuBM-WCGGXzmTiE8xgGAKMWK. Unzip them into `data/` to rerun training.
 
 - **CIC-MalMem-2022** supplies the Windows memory features. Cite Carrier, Victor, Tekeoglu, and Lashkari, *Detecting Obfuscated Malware using Memory Feature Engineering* (ICISSP, 2022). [Dataset](https://www.unb.ca/cic/datasets/malmem-2022.html) · [Paper](https://doi.org/10.5220/0010908200003120)
 - **CCCS-CIC-AndMal-2020** supplies the Android dynamic and static features. Cite the dataset and the accompanying *EntropLyzer* and *DIDroid* papers. [Dataset and citation details](data/README.md#cccs-cic-andmal-2020)

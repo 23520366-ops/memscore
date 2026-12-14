@@ -39,7 +39,7 @@ STEPS = {
     "luu": "Save evidence",
 }
 PACKAGE_NAME = re.compile(r"[a-zA-Z][\w]*(?:\.[a-zA-Z][\w]*)+", re.ASCII)
-MAX_APK = 64 * 1024 * 1024
+MAX_APK = 512 * 1024 * 1024
 HIDE_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 LOGGER = logging.getLogger(__name__)
 
