@@ -10,6 +10,7 @@ Yêu cầu máy: Windows 10/11 64 bit, tối thiểu 16 GB RAM nếu muốn ch�
 2. Tải code: vào https://github.com/23520366-ops/memscore , bấm **Code → Download ZIP**, giải nén ra ổ D (ví dụ `D:\memscore`).
 3. Bấm đúp `run_demo.bat`. Lần đầu nó tự cài thư viện, chờ khoảng 5–10 phút (cần mạng). Xong trình duyệt tự mở http://127.0.0.1:8000 .
 4. Muốn tắt thì đóng cửa sổ đen. Lần sau bấm lại `run_demo.bat` là chạy ngay.
+5. Bấm đúp `tai_mau_demo.bat` để tải sẵn file mẫu sạch dùng cho phần B và C: 2 file .exe (7-Zip `7zr.exe`, `notepad++.exe`) và 3 file .apk (Coffee, Level, Dicer). Tải xong nó tự mở thư mục `samples` chứa các file này.
 
 Cách demo:
 - Trang **Windows (sạch/độc + loại)**: bấm một mẫu "Sạch" rồi một mẫu Trojan/Ransomware, so sánh bản đồ bộ nhớ (mẫu sạch không có ô đỏ, mẫu độc có ô đỏ) và phần Kết luận.
@@ -26,8 +27,7 @@ $env:ANDROID_HOME = Join-Path $env:LOCALAPPDATA 'Android\Sdk'
 .\app\.venv\Scripts\python.exe .\scripts\setup_android_emulator.py
 ```
 
-3. Tải một APK sạch để demo, ví dụ app Coffee: https://f-droid.org/repo/com.github.muellerma.coffee_47.apk
-4. Chạy `run_demo.bat`, vào trang **Android: loại mã độc (RAM)**, thả file APK vào ô "Phân tích tệp". Hệ thống tự bật máy ảo, cài app, cho app chạy khoảng 40 giây, đo RAM rồi ra kết quả (khoảng 1–2 phút).
+3. Chạy `run_demo.bat`, vào trang **Android: loại mã độc (RAM)**, thả một file .apk trong thư mục `samples` vào ô "Phân tích tệp". Hệ thống tự bật máy ảo, cài app, cho app chạy khoảng 40 giây, đo RAM rồi ra kết quả (khoảng 1–2 phút).
 
 ## C. Phân tích file EXE thật trên máy ảo Windows (khoảng 1–1,5 tiếng, cần ổ D trống ít nhất 30 GB)
 
@@ -47,7 +47,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\prepare_window
 
 Lệnh cuối tự cài Windows trong máy ảo, cài VMware Tools và lưu trạng thái sạch, khoảng 40–60 phút, không cần bấm gì.
 
-5. Đóng tab máy ảo trong VMware. Chạy `run_demo.bat` (lần đầu nó tự cài thêm Volatility 3), vào trang **Windows (sạch/độc + loại)**, thả một file .exe, ví dụ 7-Zip: https://github.com/ip7z/7zip/releases/download/26.06/7zr.exe . Một lần đo mất khoảng 6 phút.
+5. Đóng tab máy ảo trong VMware. Chạy `run_demo.bat` (lần đầu nó tự cài thêm Volatility 3), vào trang **Windows (sạch/độc + loại)**, thả một file .exe trong thư mục `samples` (ví dụ `7zr.exe`). Một lần đo mất khoảng 6 phút.
 
 ## Lưu ý hôm báo cáo
 
